@@ -1,6 +1,6 @@
 # Evolução do desenvolvimento
 
-Este documento registra as etapas realizadas até a preparação inicial do repositório público. O projeto foi construído incrementalmente, testando as funcionalidades antes de avançar.
+Este documento registra as etapas realizadas durante a construção do aplicativo. O projeto foi desenvolvido incrementalmente, com testes manuais entre as principais alterações.
 
 ## Etapa 1 — Aplicação inicial
 
@@ -49,15 +49,29 @@ A versão 5 ampliou a aplicação para incluir:
 
 A versão 5 tinha aproximadamente 770 linhas. O usuário confirmou o funcionamento dos principais fluxos após os testes realizados.
 
-## Etapa 6 — Apresentação do status no histórico (versão 6)
+## Etapa 6 — Status por atividade (versão 6)
 
-Foi planejada uma alteração de apresentação para substituir as colunas separadas de valor anterior e valor novo por uma única coluna denominada **Status** nas consultas do histórico, tela de atualização e exportação Excel.
+A versão 6 alterou a apresentação do histórico para utilizar uma coluna denominada **Status**, em vez de exibir separadamente valor anterior e valor novo na interface.
 
-A intenção é que cada atividade apresente o status correspondente àquele ponto da evolução do chamado, sem repetir indevidamente o status atual em eventos antigos.
+Os campos de valor anterior e valor novo foram preservados internamente no banco. A consulta apresenta o status associado à atividade; registros anteriores à inclusão desse campo permanecem identificados como informação não registrada, sem reconstrução artificial.
 
-Os campos de valor anterior e valor novo devem ser preservados internamente no banco durante a transição, evitando perda dos registros existentes.
+**Situação:** versão 6 testada e confirmada pelo usuário.
 
-**Situação:** versão 6 entregue para teste manual pelo usuário. A validação final ainda está pendente e não deve ser considerada concluída até a confirmação dos testes.
+## Etapa 7 — Consulta detalhada do chamado (versão 7)
+
+A versão 7 introduziu uma apresentação mais compacta na listagem do histórico e uma janela de detalhes do chamado.
+
+A janela reúne os dados do chamado e sua linha do tempo. Também foi incluída a identificação de quem finalizou o chamado quando existe no histórico um evento de alteração para o status “Finalizado”.
+
+Chamados antigos sem esse evento não recebem um operador presumido.
+
+## Etapa 8 — Interação na listagem (versão 8)
+
+A versão 8 tentou permitir a abertura da janela de detalhes por meio da seleção de uma linha da tabela do histórico.
+
+Durante a avaliação do comportamento, foi identificado que essa interação permite selecionar a linha/tabela, mas não corresponde ao requisito final: o usuário deseja clicar diretamente no número do chamado (por exemplo, **SI02**) para abrir os detalhes.
+
+**Situação:** a abordagem da versão 8 não atende integralmente à interação solicitada. A correção para tornar apenas o número do chamado clicável está pendente e deverá ser implementada em uma próxima versão, seguida de teste na interface.
 
 ## Princípios adotados durante a evolução
 
@@ -67,3 +81,4 @@ Os campos de valor anterior e valor novo devem ser preservados internamente no b
 - Não atribuir retroativamente operadores ou atividades que não foram registrados.
 - Distinguir recursos implementados de recursos ainda em validação.
 - Fazer backup antes de substituir versões do aplicativo.
+- Não considerar uma alteração concluída antes de testar seu comportamento na interface.
