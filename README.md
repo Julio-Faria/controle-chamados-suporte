@@ -2,7 +2,7 @@
 
 Aplicação web local para registrar, acompanhar e consultar chamados de suporte técnico. O projeto está sendo desenvolvido com **Python**, **Streamlit** e **SQLite**, com foco em histórico operacional, continuidade do atendimento e rastreabilidade das intervenções.
 
-> **Estado do projeto:** protótipo funcional em evolução. A versão 5 teve seus principais recursos validados manualmente. A versão 6 está em fase de teste pelo usuário. Este repositório está sendo preparado para documentar o desenvolvimento; o código-fonte será publicado após revisão para remover dados e artefatos locais.
+> **Estado do projeto:** protótipo funcional em evolução. As versões 5 e 6 tiveram seus principais recursos validados manualmente. As versões 7 e 8 introduziram melhorias na consulta do histórico e na visualização dos detalhes; a interação desejada para abrir o chamado clicando exclusivamente em seu número ainda está pendente de ajuste. O código-fonte será publicado após revisão para remover dados e artefatos locais.
 
 ## Objetivos
 
@@ -33,8 +33,9 @@ Aplicação web local para registrar, acompanhar e consultar chamados de suporte
 - Numeração automática por categoria: Hardware (H), Software (SO), Sistema (SI), Rede/Conectividade (R), Acesso/Permissões (AP), Impressora (I) e Outros (O).
 - Status padronizados: Aberto, Em atendimento e Finalizado.
 - Migração automática dos chamados existentes para a estrutura de numeração e padronização de status.
-
-A apresentação do status por atividade em uma única coluna está sendo validada na versão 6.
+- Exibição do status associado a cada atividade, preservando os dados de alteração no banco.
+- Consulta compacta do histórico com janela de detalhes do chamado.
+- Identificação do operador que finalizou o chamado quando essa informação existe no histórico.
 
 ## Ambiente de desenvolvimento
 
@@ -77,7 +78,7 @@ O navegador deverá abrir a aplicação localmente. A execução depende da pres
 
 ## Cuidados com dados e segurança
 
-**Não publique** o banco `chamados.db`, cópias de segurança, dados pessoais, credenciais, hashes/salts reais, arquivos `.env` ou informações privadas do ambiente. O arquivo `.gitignore` deste projeto exclui esses artefatos.
+**Não publique** o banco `chamados.db`, cópias de segurança, dados pessoais, credenciais, hashes/salts reais, arquivos `.env` ou informações privadas do ambiente. O arquivo `.gitignore` do projeto deve excluir esses artefatos.
 
 As proteções de histórico implementadas na aplicação não equivalem a uma trilha de auditoria inviolável. Quem tiver acesso direto ao arquivo SQLite e permissões suficientes no computador poderá alterá-lo fora do aplicativo. Consulte [Segurança e auditoria](docs/seguranca-e-auditoria.md).
 
@@ -86,7 +87,7 @@ As proteções de histórico implementadas na aplicação não equivalem a uma t
 - O SQLite local é adequado ao estágio atual, mas exige avaliação antes de uso simultâneo por muitos operadores.
 - Não há, neste estágio, infraestrutura de hospedagem, alta disponibilidade ou recuperação de desastre.
 - Chamados criados antes da implantação do histórico não ganham retroativamente eventos ou identificação de operadores que não foram registrados na época.
-- A versão 6 ainda está em validação.
+- A abertura do popup clicando exclusivamente no número do chamado ainda precisa ser implementada e testada. A seleção de linha da tabela não atende ao comportamento desejado.
 
 ## Próximos passos
 
