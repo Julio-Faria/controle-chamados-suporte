@@ -29,9 +29,10 @@ Armazena os eventos associados aos chamados. A estrutura implementada contempla:
 - Nome do operador registrado no evento.
 - Tipo de atividade.
 - Descrição.
-- Campos de apoio para registrar valor anterior e novo em alterações, incluindo mudanças de status.
+- Campos de apoio para registrar valor anterior e novo em alterações.
+- Campo de status associado à atividade, adicionado na evolução da versão 6.
 
-A ordem de inserção dos eventos é utilizada para reconstruir a sequência cronológica.
+A consulta do histórico apresenta o status correspondente ao evento quando disponível. Atividades anteriores à inclusão desse campo podem não possuir status registrado; nesses casos, a aplicação não deve inferir ou preencher retroativamente um valor que não foi armazenado.
 
 ## Relacionamentos
 
@@ -42,11 +43,11 @@ A ordem de inserção dos eventos é utilizada para reconstruir a sequência cro
 
 ## Migração e preservação
 
-A evolução do esquema incluiu a adição do número do chamado e a padronização dos status. A inicialização da aplicação executa a migração necessária para os chamados existentes.
+A evolução do esquema incluiu a adição do número do chamado, a padronização dos status e a inclusão do campo de status nas atividades. A inicialização da aplicação executa as migrações necessárias para os chamados existentes.
 
 A migração deve ser não destrutiva: não apagar tabelas, recriar o banco ou remover chamados antigos.
 
-Chamados antigos podem não possuir atividades históricas completas. A aplicação não deve inventar eventos, horários ou operadores para preencher lacunas do passado.
+Chamados antigos podem não possuir atividades históricas completas. A aplicação não deve inventar eventos, horários, status ou operadores para preencher lacunas do passado.
 
 ## Integridade e histórico
 
