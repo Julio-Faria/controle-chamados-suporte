@@ -1,8 +1,8 @@
 # Roadmap
 
-O roadmap é uma lista de evolução planejada. Os itens futuros não representam funcionalidades já entregues.
+O roadmap distingue funcionalidades implementadas, melhorias pendentes e ideias futuras. Um item só deve ser marcado como concluído após implementação e teste.
 
-## Concluído ou implementado no protótipo
+## Concluído e validado no protótipo
 
 - [x] Aplicação inicial em Python e Streamlit.
 - [x] Persistência local com SQLite.
@@ -16,20 +16,24 @@ O roadmap é uma lista de evolução planejada. Os itens futuros não representa
 - [x] Exportação do histórico para Excel.
 - [x] Numeração automática por categoria.
 - [x] Padronização dos status atuais.
-- [ ] Validação final da apresentação do status em coluna única na versão 6.
+- [x] Apresentação do status associado a cada atividade na versão 6.
+- [x] Janela de detalhes do chamado na versão 7.
+- [x] Identificação do operador que finalizou quando há evento correspondente no histórico.
 
-## Próximas melhorias
+## Em andamento / pendente
 
-1. **Concluir testes da versão 6**
-   - Conferir a coluna Status no histórico.
-   - Conferir a tela de atualização.
-   - Conferir a exportação Excel.
-   - Verificar se os eventos antigos e os dados existentes permanecem íntegros.
+1. **Abrir detalhes clicando no número do chamado**
+   - Tornar o número (por exemplo, SI02) o elemento clicável na listagem do histórico.
+   - Abrir diretamente a janela de detalhes do chamado correspondente.
+   - Não utilizar seleção da linha inteira como substituto do clique no número.
+   - Preservar filtros, consulta e exportação Excel.
+   - Testar a abertura de diferentes chamados e a reabertura do mesmo chamado.
 
 2. **Publicação segura do código**
    - Revisar o código antes de adicioná-lo ao repositório.
    - Confirmar que banco, backups, credenciais e dados pessoais estão excluídos.
    - Registrar instruções reproduzíveis de instalação.
+   - Conferir se o arquivo de dependências corresponde às bibliotecas realmente utilizadas.
 
 3. **Qualidade e testes**
    - Criar testes automatizados para autenticação, permissões, abertura e atualização de chamados.
