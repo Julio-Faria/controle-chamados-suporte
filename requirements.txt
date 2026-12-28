@@ -1,3 +1,5 @@
-streamlit
-pandas
-openpyxl
+streamlit==1.69.0
+pandas==3.1.2
+openpyxl==3.1.5
+psycopg[binary]==3.3.11
+python-dotenv==1.2.4
