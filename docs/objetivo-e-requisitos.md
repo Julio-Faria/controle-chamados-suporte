@@ -72,8 +72,8 @@ O histórico deve preservar as duas participações, com os respectivos operador
 ## Requisitos não funcionais e princípios
 
 - Interface simples e acessível pelo navegador.
-- Execução local no estágio inicial.
-- Persistência dos dados em SQLite.
+- Execução local no estágio inicial, com possibilidade de evolução para hospedagem centralizada.
+- Persistência atual dos dados em PostgreSQL; SQLite foi utilizado no protótipo e na origem da migração.
 - Senhas armazenadas como derivação criptográfica com salt, nunca em texto puro.
 - Histórico preservado nas atualizações.
 - Ausência de correções silenciosas ou exclusões de registros históricos.
