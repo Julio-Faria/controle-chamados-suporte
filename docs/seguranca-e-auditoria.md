@@ -1,72 +1,57 @@
 # Segurança e auditoria
 
-## Autenticação
+## Autenticação e perfis
 
-A aplicação implementa autenticação com login e senha e diferencia os perfis Administrador e Usuário.
+A aplicação utiliza autenticação por usuário e senha e diferencia os perfis Administrador e Usuário. O administrador gerencia contas; ambos os perfis operacionais podem abrir, consultar, atualizar e finalizar chamados conforme as permissões implementadas.
 
-As senhas são processadas com PBKDF2-HMAC-SHA256, salt aleatório por usuário e 310.000 iterações. O banco armazena o resultado derivado e o salt, não a senha em texto puro.
+Contas podem ser desativadas. A desativação bloqueia o acesso pela aplicação sem apagar o usuário nem os registros históricos associados.
 
-A aplicação também verifica a situação da conta para impedir que usuários desativados continuem utilizando a sessão normalmente.
-
-## Administração de contas
-
-O administrador pode:
-
-- Criar usuários.
-- Alterar nome de exibição.
-- Alterar login.
-- Alterar perfil.
-- Ativar ou desativar usuários.
-- Redefinir senha.
-
-Os usuários comuns podem atuar nos chamados, mas não administrar contas.
+As senhas não devem ser armazenadas em texto puro. Os dados de autenticação ficam no banco; credenciais reais e material derivado de contas reais não devem ser publicados.
 
 ## Rastreabilidade operacional
 
-Cada atividade registrada no aplicativo contém informações para identificar a ação:
+As atividades registram informações para identificar as intervenções realizadas:
 
-- Operador.
+- Chamado relacionado.
+- Operador responsável.
 - Data e hora.
 - Tipo de atividade.
 - Descrição.
-- Chamado relacionado.
+- Alterações de status registradas como eventos.
 
-A mudança de status também é registrada como evento, permitindo acompanhar a evolução do atendimento.
+O chamado não pertence exclusivamente ao operador que o abriu. Outro operador ativo pode dar continuidade ao atendimento, e cada intervenção permanece associada ao seu responsável.
 
-O modelo permite que diferentes operadores trabalhem no mesmo chamado sem perder a identificação de quem realizou cada intervenção.
+## Proteção do histórico no PostgreSQL
 
-## Proteção do histórico
+A estrutura atual possui triggers que impedem UPDATE e DELETE na tabela de atividades. O objetivo é evitar que o fluxo normal da aplicação sobrescreva ou remova intervenções anteriores.
 
-Foram criados triggers SQLite para bloquear operações de UPDATE e DELETE sobre os registros da tabela de atividades no funcionamento normal do banco.
+Essa proteção é uma camada de integridade, não uma trilha de auditoria inviolável. A conta proprietária do banco ou outra conta com privilégios administrativos pode modificar objetos, permissões ou dados. O ambiente atual não deve ser descrito como sistema de auditoria formal.
 
-Isso ajuda a evitar alterações acidentais ou feitas pelos fluxos comuns da aplicação. Entretanto, não torna o histórico inviolável.
+## Credenciais e configuração
 
-## Limites importantes
+A conexão com PostgreSQL é configurada por variáveis de ambiente carregadas de um arquivo `.env` local.
 
-Este projeto está em estágio de portfólio e desenvolvimento. Não deve ser apresentado como solução de auditoria formal ou sistema corporativo endurecido.
+Regras para o repositório público:
 
-Quem possuir acesso suficiente ao computador e ao arquivo SQLite poderá substituir, copiar ou modificar o banco por ferramentas externas, remover triggers ou alterar o código da aplicação.
+- Nunca versionar `.env`.
+- Nunca publicar senhas, tokens, hashes ou salts reais.
+- Nunca publicar banco de dados, backups ou logs com dados pessoais.
+- Nunca publicar dados de solicitantes, contatos ou informações internas.
+- Não incluir no instalador público uma senha compartilhada de banco.
 
-Também não há, até o momento, evidência de armazenamento externo imutável, assinatura criptográfica de eventos, segregação de privilégios no sistema operacional, monitoramento centralizado ou processo formal de retenção.
+**Atenção ao instalador 1.0.0 do ambiente de desenvolvimento:** o pacote local foi montado incluindo o arquivo `.env` para permitir o teste no próprio computador. Esse instalador é específico do ambiente e não deve ser distribuído ou publicado. Uma versão destinada a outras máquinas precisa de um processo seguro de configuração de conexão e credenciais, sem segredo embutido no instalador.
 
-## Melhorias de segurança planejadas
+## Melhorias de segurança necessárias antes de distribuição
 
-- Restringir permissões de leitura e escrita do arquivo do banco.
-- Criar rotina de backup automatizada e testar restauração.
-- Avaliar encadeamento criptográfico dos eventos para detectar alterações.
+- Separar a conta proprietária/migradora da conta utilizada em tempo de execução.
+- Conceder à aplicação apenas os privilégios mínimos necessários.
+- Definir configuração segura e individual de credenciais por instalação.
+- Automatizar backups e testar restaurações.
 - Registrar eventos de autenticação e administração.
-- Avaliar migração para PostgreSQL quando houver necessidade de acesso simultâneo e administração centralizada.
-- Definir política de retenção e proteção dos backups.
+- Avaliar monitoramento e centralização de logs.
+- Definir política de atualização, retenção e proteção dos backups.
+- Avaliar mecanismos adicionais de detecção de alteração do histórico.
 
-## Proteção do repositório público
+## Escopo
 
-Não devem ser publicados:
-
-- `chamados.db` ou qualquer cópia de backup.
-- Senhas, hashes e salts provenientes de contas reais.
-- Dados pessoais de usuários ou solicitantes.
-- Arquivos `.env` ou tokens.
-- Logs com dados sensíveis.
-- Endereços privados, credenciais ou detalhes de acesso à infraestrutura pessoal.
-
-Os exemplos da documentação devem utilizar dados fictícios.
+O projeto é uma aplicação em evolução e material de portfólio. A autenticação, os perfis e os mecanismos de integridade implementados não substituem uma avaliação formal de segurança, controles de infraestrutura, gestão de segredos ou auditoria independente.
