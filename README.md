@@ -1,94 +1,80 @@
 # Controle de Chamados de Suporte
 
-Aplicação web local para registrar, acompanhar e consultar chamados de suporte técnico. O projeto está sendo desenvolvido com **Python**, **Streamlit** e **SQLite**, com foco em histórico operacional, continuidade do atendimento e rastreabilidade das intervenções.
+Aplicação local para registrar, acompanhar e consultar chamados de suporte técnico. O projeto evoluiu de um protótipo com SQLite para uma aplicação com **Python, Streamlit e PostgreSQL**, empacotada para instalação no Windows.
 
-> **Estado do projeto:** protótipo funcional em evolução. As versões 5 e 6 tiveram seus principais recursos validados manualmente. A versão 7 introduziu a janela de detalhes; a versão 8 experimentou seleção de linha e não atendeu ao comportamento esperado. A **versão 9 foi testada e validada na interface**: clicar diretamente no número do chamado abre a janela de detalhes correspondente.
+> **Estado atual — versão 1.0.0 instalável:** aplicação migrada para PostgreSQL, dados históricos transferidos e validados, executável gerado com PyInstaller e instalador Windows criado com Inno Setup. A instalação e os principais fluxos foram testados no ambiente de desenvolvimento Windows 11.
 
 ## Objetivos
 
-- Centralizar o registro de solicitações de suporte.
-- Manter o histórico cronológico de diagnósticos, procedimentos e mudanças de status.
-- Permitir que qualquer operador ativo dê continuidade a um chamado, independentemente de quem o abriu.
+- Centralizar solicitações de suporte técnico.
+- Registrar diagnósticos, procedimentos, resoluções e mudanças de status.
+- Manter histórico cronológico das intervenções.
+- Permitir que operadores diferentes deem continuidade ao mesmo chamado.
 - Identificar o operador responsável por cada atividade.
-- Facilitar a consulta de soluções anteriores e a exportação do histórico.
+- Facilitar consultas e exportação de informações.
+
+## Funcionalidades
+
+- Autenticação com perfis Administrador e Usuário.
+- Cadastro, edição, ativação e desativação de contas pelo administrador.
+- Abertura, consulta e atualização de chamados.
+- Numeração sequencial por categoria (H, SO, SI, R, AP, I e O).
+- Registro de atividades com operador, data/hora, tipo e descrição.
+- Continuidade do atendimento por diferentes operadores.
+- Histórico cronológico e identificação do operador que finalizou quando há evento correspondente.
+- Exportação do histórico para Excel.
+- Proteção contra atualização e exclusão de atividades por meio de triggers no PostgreSQL.
 
 ## Tecnologias
 
-- Python
+- Python 3.14
 - Streamlit
-- SQLite
-- pandas
-- openpyxl
+- PostgreSQL 17
+- psycopg 3
+- pandas e openpyxl
+- PyInstaller
+- Inno Setup
 - Git e GitHub
 
-## Funcionalidades implementadas
+As versões exatas das dependências Python estão registradas em `requirements.txt`.
 
-- Autenticação de usuários e perfis Administrador e Usuário.
-- Cadastro, edição, ativação/desativação e redefinição de senha de usuários pelo administrador.
-- Abertura e consulta de chamados.
-- Registro de atividades com operador e data/hora.
-- Continuidade do atendimento por diferentes operadores.
-- Histórico de atividades em ordem cronológica.
-- Exportação do histórico para Excel.
-- Numeração automática por categoria: Hardware (H), Software (SO), Sistema (SI), Rede/Conectividade (R), Acesso/Permissões (AP), Impressora (I) e Outros (O).
-- Status padronizados: Aberto, Em atendimento e Finalizado.
-- Migração automática dos chamados existentes para a estrutura de numeração e padronização de status.
-- Exibição do status associado a cada atividade, preservando os dados de alteração no banco.
-- Listagem compacta do histórico e janela de detalhes do chamado.
-- Número do chamado como elemento clicável: clicar diretamente em identificadores como SI02 abre o popup daquele chamado.
-- Identificação do operador que finalizou o chamado quando essa informação existe no histórico.
+## Arquitetura atual
 
-## Ambiente de desenvolvimento
+A aplicação Streamlit é executada localmente no Windows e acessa um servidor PostgreSQL. Na versão instalável, o PyInstaller empacota o runtime Python e as dependências; o Inno Setup gera o instalador e os atalhos do Windows.
 
-O desenvolvimento atual foi realizado em Windows 11, com Python 3.14.11, pip 26.3, Git 2.56.1 e Visual Studio Code. O banco SQLite é armazenado localmente em `chamados.db`.
+**O PostgreSQL é um pré-requisito separado:** ele não é incorporado ao executável nem instalado pelo instalador do aplicativo. O serviço do banco precisa estar ativo e a conexão precisa estar configurada.
 
-### Executar localmente
+A migração inicial transferiu e validou:
+- 12 chamados;
+- 2 usuários;
+- 26 atividades.
 
-1. Clone o repositório:
-   ```powershell
-   git clone https://github.com/Julio-Faria/controle-chamados-suporte.git
-   cd controle-chamados-suporte
-   ```
+Total: 40 registros. O banco SQLite original foi preservado como fonte histórica/backup local e não deve ser publicado.
 
-2. Crie e ative um ambiente virtual:
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
+## Instalação e execução
 
-3. Instale as dependências:
-   ```powershell
-   pip install -r requirements.txt
-   ```
+Consulte [Instalação no Windows](docs/instalacao-windows.md) para os pré-requisitos, configuração e fluxo de instalação da versão 1.0.0.
 
-4. Execute o aplicativo:
-   ```powershell
-   python -m streamlit run app.py
-   ```
+O arquivo `.env` contém credenciais e configurações locais. Ele **não faz parte do repositório público** e não deve ser compartilhado. O instalador produzido para o ambiente de desenvolvimento foi configurado localmente com esse arquivo; esse artefato não deve ser distribuído a terceiros sem antes remover o segredo e definir um processo seguro de configuração.
 
-A execução local requer o código do aplicativo em `app.py`. O banco local é criado/gerenciado pela aplicação conforme sua inicialização.
+> **Disponibilidade do código:** este repositório documenta o projeto e sua evolução. O código executável da versão PostgreSQL e os artefatos de instalação não são publicados nesta atualização documental.
 
-## Estrutura da documentação
+## Documentação
 
 - [Objetivo e requisitos](docs/objetivo-e-requisitos.md)
 - [Ambiente de desenvolvimento](docs/ambiente.md)
+- [Instalação no Windows](docs/instalacao-windows.md)
 - [Evolução do desenvolvimento](docs/evolucao.md)
 - [Banco de dados](docs/banco-de-dados.md)
 - [Segurança e auditoria](docs/seguranca-e-auditoria.md)
 - [Roadmap](docs/roadmap.md)
 
-## Cuidados com dados e segurança
+## Segurança e dados
 
-**Não publique** o banco `chamados.db`, cópias de segurança, dados pessoais, credenciais, hashes/salts reais, arquivos `.env` ou informações privadas do ambiente. O arquivo `.gitignore` do projeto exclui esses artefatos locais.
+Não publique bancos de dados, backups, dados pessoais, credenciais, arquivos `.env`, hashes/salts reais, logs sensíveis ou informações privadas de infraestrutura.
 
-As proteções de histórico implementadas na aplicação não equivalem a uma trilha de auditoria inviolável. Quem tiver acesso direto ao arquivo SQLite e permissões suficientes no computador poderá alterá-lo fora do aplicativo. Consulte [Segurança e auditoria](docs/seguranca-e-auditoria.md).
-
-## Limitações conhecidas
-
-- O SQLite local é adequado ao estágio atual, mas exige avaliação antes de uso simultâneo por muitos operadores.
-- Não há, neste estágio, infraestrutura de hospedagem, alta disponibilidade ou recuperação de desastre.
-- Chamados criados antes da implantação do histórico não ganham retroativamente eventos ou identificação de operadores que não foram registrados na época.
+Os triggers de proteção do histórico ajudam a impedir alterações acidentais pelo fluxo normal da aplicação, mas não constituem auditoria inviolável. Consulte [Segurança e auditoria](docs/seguranca-e-auditoria.md).
 
 ## Próximos passos
 
-Consulte o [roadmap](docs/roadmap.md) para acompanhar as melhorias planejadas.
+A próxima evolução deve priorizar configuração segura de credenciais, testes automatizados, rotina de backup e restauração, separação de privilégios no PostgreSQL e avaliação de hospedagem centralizada.
