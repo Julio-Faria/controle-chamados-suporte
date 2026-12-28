@@ -1,67 +1,67 @@
 # Banco de dados
 
-## Tecnologia escolhida
+## Tecnologia atual
 
-O projeto utiliza SQLite, um banco relacional embutido que armazena os dados em um arquivo local chamado `chamados.db`.
+A versão 1.0.0 utiliza **PostgreSQL 17.12** como banco relacional. Durante as primeiras etapas do projeto foi utilizado SQLite, adequado ao protótipo local. A evolução para PostgreSQL prepara a aplicação para acesso concorrente e futura centralização do serviço de dados.
 
-A escolha reduz a complexidade de implantação durante o desenvolvimento e permite que o aplicativo funcione sem manter um servidor de banco separado.
+O banco de aplicação utilizado no ambiente de desenvolvimento chama-se `controle_chamados`. O acesso é realizado por meio do driver `psycopg`.
 
 ## Estruturas principais
 
 ### chamados
 
-Armazena os dados principais de cada chamado, incluindo seu identificador interno, número legível, categoria e status atual, além dos demais campos do registro.
+Armazena os dados de cada chamado, incluindo identificador interno, número legível, categoria, solicitante, unidade, contato, prioridade, descrição, diagnóstico, resolução e status.
 
-O número legível é gerado por categoria. O identificador interno continua sendo utilizado para relacionamentos no banco.
+O número legível é sequencial por categoria. O identificador interno é utilizado nos relacionamentos.
 
 ### usuarios
 
-Armazena as contas utilizadas para autenticação e identificação dos operadores. Entre os campos implementados estão nome, login, hash da senha, salt, perfil, situação da conta e data de criação.
+Armazena as contas de acesso, informações de identificação, perfil, situação da conta e dados derivados para autenticação. O administrador pode cadastrar, editar, ativar, desativar e redefinir a senha de usuários.
+
+A desativação impede novo acesso pela aplicação e preserva os registros históricos associados ao usuário.
 
 ### atividades
 
-Armazena os eventos associados aos chamados. A estrutura implementada contempla:
+Armazena os eventos relacionados aos chamados, incluindo data/hora, operador, tipo e descrição da atividade, além das informações de mudança de status disponíveis.
 
-- Identificador da atividade.
-- Identificador do chamado relacionado.
-- Data e hora.
-- Identificador do usuário, quando disponível.
-- Nome do operador registrado no evento.
-- Tipo de atividade.
-- Descrição.
-- Campos de apoio para registrar valor anterior e novo em alterações.
-- Campo de status associado à atividade, adicionado na evolução da versão 6.
+Um chamado pode possuir várias atividades. Diferentes operadores podem registrar intervenções no mesmo chamado, preservando a identificação de cada ação.
 
-A consulta do histórico apresenta o status correspondente ao evento quando disponível. Atividades anteriores à inclusão desse campo podem não possuir status registrado; nesses casos, a aplicação não deve inferir ou preencher retroativamente um valor que não foi armazenado.
+## Migração SQLite → PostgreSQL
 
-## Relacionamentos
+A migração inicial foi executada a partir do banco SQLite local para o banco PostgreSQL. Antes da transferência, foram verificadas a integridade do SQLite e suas chaves estrangeiras.
 
-- Um chamado pode possuir várias atividades.
-- Uma atividade pertence a um chamado.
-- Uma atividade pode referenciar o usuário que a registrou.
-- Um operador pode registrar atividades em vários chamados.
+Resultado validado após a migração:
 
-## Migração e preservação
+| Tabela | Registros transferidos |
+|---|---:|
+| chamados | 12 |
+| usuarios | 2 |
+| atividades | 26 |
+| **Total** | **40** |
 
-A evolução do esquema incluiu a adição do número do chamado, a padronização dos status e a inclusão do campo de status nas atividades. A inicialização da aplicação executa as migrações necessárias para os chamados existentes.
+As contagens foram conferidas no PostgreSQL e as sequências dos identificadores foram ajustadas após a carga. A migração foi concluída com sucesso. **Não executar novamente o script de migração como se fosse uma carga inicial**, pois a migração já foi realizada.
 
-A migração deve ser não destrutiva: não apagar tabelas, recriar o banco ou remover chamados antigos.
+O banco SQLite original foi preservado localmente. Nenhum arquivo de banco ou backup deve ser publicado no repositório.
 
-Chamados antigos podem não possuir atividades históricas completas. A aplicação não deve inventar eventos, horários, status ou operadores para preencher lacunas do passado.
+## Integridade e proteção do histórico
 
-## Integridade e histórico
+Foram criados índices para apoiar consultas por número de chamado e relacionamento das atividades. Também foram criados triggers no PostgreSQL para impedir operações de UPDATE e DELETE na tabela de atividades pelo caminho normal de acesso ao banco.
 
-A aplicação utiliza relacionamentos entre chamados e atividades e adicionou triggers para bloquear operações de atualização e exclusão da tabela de atividades realizadas pelo banco enquanto os triggers estiverem ativos.
+Esses mecanismos reforçam a preservação do histórico, mas não tornam o banco inviolável. Uma conta administrativa ou um usuário com privilégios suficientes pode alterar a estrutura, desabilitar mecanismos ou modificar os dados.
 
-Essa proteção é uma defesa adicional, não uma garantia absoluta de imutabilidade. Um usuário com controle do arquivo e do ambiente pode alterar o banco fora da aplicação.
+## Configuração
 
-## Backup
+Os parâmetros de conexão são carregados por variáveis de ambiente definidas no arquivo `.env` local. Esse arquivo contém segredo e deve permanecer fora do GitHub. A documentação não deve conter senha real, endereço privado ou credenciais.
 
-Antes de atualizar o aplicativo ou a estrutura do banco:
+## Backup e recuperação
 
-1. Encerrar o Streamlit.
-2. Copiar `chamados.db` para um arquivo de backup fora do repositório.
-3. Atualizar o código.
-4. Iniciar o aplicativo e validar os registros existentes.
+Antes de mudanças de esquema, atualizações ou operações administrativas:
 
-Os arquivos de banco e backup não devem ser versionados no GitHub público.
+1. Garantir que a aplicação não esteja gravando dados.
+2. Realizar backup consistente do PostgreSQL.
+3. Guardar o backup fora do repositório e com acesso restrito.
+4. Executar a alteração planejada.
+5. Validar contagens, relacionamentos e funcionamento da aplicação.
+6. Testar periodicamente a restauração em ambiente separado.
+
+O backup do SQLite original também deve ser preservado enquanto for necessário como fonte histórica da migração.

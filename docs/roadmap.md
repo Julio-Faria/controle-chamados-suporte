@@ -1,56 +1,57 @@
 # Roadmap
 
-O roadmap distingue funcionalidades implementadas, melhorias pendentes e ideias futuras. Um item só deve ser marcado como concluído após implementação e teste.
+O roadmap separa o que foi implementado e validado no ambiente local das atividades ainda necessárias para distribuição e operação em outros ambientes.
 
-## Concluído e validado no protótipo
+## Concluído e validado localmente
 
-- [x] Aplicação inicial em Python e Streamlit.
-- [x] Persistência local com SQLite.
-- [x] Cadastro e consulta de chamados.
-- [x] Autenticação de usuários.
-- [x] Perfis Administrador e Usuário.
-- [x] Administração de contas pelo administrador.
-- [x] Registro de atividades com operador e data/hora.
-- [x] Continuidade do chamado por diferentes operadores.
-- [x] Consulta cronológica do histórico.
-- [x] Exportação do histórico para Excel.
+- [x] Aplicação em Python e Streamlit.
+- [x] Persistência inicial em SQLite.
+- [x] Autenticação e perfis Administrador e Usuário.
+- [x] Administração de usuários, incluindo ativação e desativação.
+- [x] Abertura e consulta de chamados.
 - [x] Numeração automática por categoria.
-- [x] Padronização dos status atuais.
-- [x] Apresentação do status associado a cada atividade na versão 6.
-- [x] Janela de detalhes do chamado na versão 7.
-- [x] Identificação do operador que finalizou quando há evento correspondente no histórico.
-- [x] Clique direto no número do chamado para abrir a janela de detalhes (versão 9; testado na interface).
+- [x] Registro cronológico de atividades com operador e data/hora.
+- [x] Continuidade do chamado por diferentes operadores.
+- [x] Exportação do histórico para Excel.
+- [x] Consulta detalhada pelo clique no número do chamado.
+- [x] Migração inicial de SQLite para PostgreSQL.
+- [x] Validação de 12 chamados, 2 usuários e 26 atividades migrados.
+- [x] Triggers PostgreSQL para bloquear UPDATE e DELETE das atividades.
+- [x] Testes manuais dos principais fluxos após a migração.
+- [x] Empacotamento do aplicativo Windows com PyInstaller.
+- [x] Criação do instalador e dos atalhos com Inno Setup.
+- [x] Instalação e abertura do aplicativo testadas no computador de desenvolvimento.
 
-## Em andamento / pendente
+## Prioridades antes de distribuir para outras máquinas
 
-1. **Publicação e revisão do código**
-   - Revisar o código final antes de adicioná-lo ao repositório.
-   - Confirmar que banco, backups, credenciais e dados pessoais estão excluídos.
-   - Registrar instruções reproduzíveis de instalação.
-   - Conferir se o arquivo de dependências corresponde às bibliotecas realmente utilizadas.
+1. **Configuração segura**
+   - Remover credenciais do pacote de instalação.
+   - Criar fluxo de configuração individual por ambiente.
+   - Não distribuir uma senha compartilhada do PostgreSQL.
 
-2. **Qualidade e testes**
-   - Criar testes automatizados para autenticação, permissões, abertura e atualização de chamados.
-   - Testar migrações com cópias controladas de bancos de versões anteriores.
-   - Testar concorrência e tratamento de erros.
+2. **Privilégios do banco**
+   - Separar usuário proprietário/migrador do usuário de execução.
+   - Aplicar privilégio mínimo à conta utilizada pela aplicação.
+   - Documentar criação e atualização do esquema.
 
-3. **Operação e manutenção**
-   - Implementar rotina de backup.
-   - Documentar restauração.
-   - Melhorar logs e mensagens de erro.
-   - Avaliar trilha de auditoria com verificação de integridade.
+3. **Operação e recuperação**
+   - Automatizar backup do PostgreSQL.
+   - Documentar e testar restauração.
+   - Definir retenção e armazenamento protegido dos backups.
 
-4. **Evolução da arquitetura**
-   - Avaliar PostgreSQL para múltiplos operadores e acesso centralizado.
-   - Separar configuração e segredos do código.
-   - Avaliar implantação em servidor e acesso autenticado pela rede.
+4. **Qualidade**
+   - Criar testes automatizados para autenticação, permissões e ciclo de vida dos chamados.
+   - Testar concorrência e falhas de conexão.
+   - Validar atualização do aplicativo sem perda de configuração ou dados.
 
-5. **Melhorias funcionais**
-   - Pesquisa e filtros avançados.
-   - Indicadores operacionais.
-   - Anexos e evidências por chamado.
-   - Notificações e prazos de atendimento, se fizerem sentido para o uso.
+## Evolução de arquitetura
+
+- Avaliar hospedagem centralizada em Linux e Docker.
+- Permitir acesso de múltiplos operadores por rede com autenticação.
+- Separar configuração, aplicação e banco de dados.
+- Avaliar uma interface específica para solicitantes.
+- Implementar monitoramento e logs operacionais.
 
 ## Critério de conclusão
 
-Uma etapa só deve ser marcada como concluída após implementação e teste. Funcionalidades planejadas ou entregues para validação devem permanecer identificadas como pendentes.
+Uma atividade só deve ser marcada como concluída depois de implementada e testada. A instalação local da versão 1.0.0 não significa que o aplicativo esteja pronto para distribuição pública ou operação em produção.

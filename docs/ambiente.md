@@ -9,21 +9,21 @@
 | pip | 26.3 |
 | Git | 2.56.1 |
 | Editor | Visual Studio Code |
-| Interface web | Streamlit |
-| Banco local | SQLite |
-| Bibliotecas de dados e Excel | pandas e openpyxl |
+| Interface | Streamlit 1.69.0 |
+| Banco de dados | PostgreSQL 17.12 |
+| Driver PostgreSQL | psycopg 3.3.11 |
+| pandas | 3.1.2 |
+| openpyxl | 3.1.5 |
+| Empacotamento | PyInstaller 6.22.3 |
+| Instalador Windows | Inno Setup |
 
-As versões acima registram o ambiente de desenvolvimento observado durante a construção. As dependências Python são declaradas em `requirements.txt`; as versões não estão fixadas neste primeiro momento.
+As versões registram o ambiente utilizado na validação da versão 1.0.0. As dependências Python são declaradas em `requirements.txt`.
 
-## Diretório de trabalho
+## Organização local
 
-O projeto foi desenvolvido localmente em:
+O projeto foi desenvolvido em Windows 11. O ambiente virtual Python fica em `.venv/`, dentro da pasta de trabalho. Arquivos de configuração e dados locais não devem ser enviados ao repositório.
 
-`C:\Users\JULIO FARIA\Documents\controle-chamados`
-
-O ambiente virtual foi criado dentro da pasta do projeto em `.venv`. Ele mantém as bibliotecas isoladas da instalação global do Python.
-
-## Preparação do ambiente
+## Preparação do ambiente Python
 
 No PowerShell, a partir da pasta do projeto:
 
@@ -31,43 +31,33 @@ No PowerShell, a partir da pasta do projeto:
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install streamlit pandas openpyxl
+pip install -r requirements.txt
 ```
 
-### Para que servem os comandos
+O ambiente virtual isola as bibliotecas do projeto da instalação global do Python.
 
-- `py -m venv .venv`: cria o ambiente virtual.
-- `Activate.ps1`: ativa o ambiente virtual no terminal atual.
-- `python -m pip install --upgrade pip`: atualiza o instalador dentro do ambiente ativo.
-- `pip install ...`: instala as bibliotecas utilizadas pela aplicação.
+## Banco de dados
 
-## Inicialização
+A aplicação utiliza PostgreSQL 17.12, executado como serviço do Windows durante o desenvolvimento. O banco de aplicação chama-se `controle_chamados`; os parâmetros de conexão são fornecidos por variáveis de ambiente carregadas de um arquivo `.env` local.
 
-Com o ambiente virtual ativo:
+O arquivo `.env` não deve ser versionado. Não registre senhas, tokens ou valores reais de conexão na documentação pública. Consulte [Instalação no Windows](instalacao-windows.md).
 
-```powershell
-python -m streamlit run app.py
-```
+## Execução em desenvolvimento
 
-O Streamlit inicia um servidor local e disponibiliza a interface no navegador, normalmente em `http://localhost:8501`.
+A aplicação PostgreSQL é iniciada pelo script local `iniciar_app.py`, que carrega a configuração local e inicia o Streamlit. O arquivo `app_postgres.py` contém a aplicação.
 
-Para encerrar, volte ao terminal em que o servidor está executando e pressione `Ctrl+C`.
+Os nomes e caminhos acima descrevem a organização do ambiente de desenvolvimento; não implicam que esses arquivos ou credenciais estejam publicados neste repositório.
 
-## Arquivos locais importantes
+## Empacotamento
 
-- `app.py`: código principal da aplicação.
-- `chamados.db`: banco SQLite com os registros.
-- `.venv/`: ambiente virtual Python.
-- `requirements.txt`: dependências necessárias para instalação.
+A versão Windows foi empacotada com PyInstaller no modo `onedir`. O executável depende da pasta `_internal`, que contém o runtime e os módulos necessários. O Inno Setup foi utilizado para criar o instalador, atalhos e desinstalador.
 
-O banco e o ambiente virtual são específicos da máquina e não devem ser enviados ao repositório público.
+O PostgreSQL permanece como serviço externo ao pacote. A instalação do aplicativo não instala, remove nem administra o servidor ou o banco de dados.
 
-## Cuidados antes de atualizar
+## Cuidados operacionais
 
-1. Pare o Streamlit com `Ctrl+C`.
-2. Faça uma cópia de segurança do banco SQLite.
-3. Guarde uma cópia da versão anterior do código.
-4. Substitua o código somente depois de conferir o arquivo recebido.
-5. Inicie novamente a aplicação e teste as funções alteradas.
-
-Nunca apague ou recrie o banco de dados para contornar um erro de atualização. As migrações devem preservar os registros existentes.
+- Fazer backup do banco antes de migrações ou alterações estruturais.
+- Não executar novamente uma migração já concluída sem um plano explícito de recuperação.
+- Não remover o banco SQLite original enquanto ele for necessário como cópia histórica.
+- Não armazenar o arquivo `.env` no Git.
+- Não distribuir instaladores que contenham credenciais.
